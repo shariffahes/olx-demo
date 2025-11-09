@@ -1,6 +1,6 @@
 const lightPalette = {
-  primary: '#002f34',
-  secondary: '#23e5db',
+  primary: '#000000ff',
+  secondary: 'gold',
   tertiary: '#0066ff',
   background: {
     primary: '#ffffff',

@@ -1,4 +1,5 @@
 import { FormFieldProps } from "@/components/ui/Ads/FormField";
+import { i18n } from "@/i18n/i18n";
 import { Category, FlattenCategory, GroupedFields, RawCategoryField, TransformedField } from "@/types/category.type";
 
 export const sleep = (time: number) => {
@@ -42,8 +43,9 @@ const _transformFieldToProps = (field: RawCategoryField): FormFieldProps | null 
       return {
         type: 'options',
         options,
-        placeholder: 'Choose',
-        label: field.name
+        placeholder: i18n.t('choose'),
+        label: field.name,
+        multiple: true
       };
     case 'enum': {
       const options = field.choices?.map(c => ({
@@ -51,7 +53,7 @@ const _transformFieldToProps = (field: RawCategoryField): FormFieldProps | null 
         label_l1: c.label_l1,
         value: c.value
       })) ?? [];
-      
+
       return {
         type: field.choices?.length > 3 ? 'options' : 'radial',
         options,
@@ -83,6 +85,115 @@ const _transformFieldToProps = (field: RawCategoryField): FormFieldProps | null 
   }
 };
 
+const _getCustomFields = (sectionNumber: number): TransformedField[] => [
+  {
+    props: {
+      type: 'text',
+      label: i18n.t('ad_title'),
+    },
+    //@ts-ignore
+    raw: {
+      id: 'custom_title',
+      name: i18n.t('ad_title'),
+      valueType: 'string',
+      isMandatory: true,
+      displayPriority: 1,
+      paaSection: sectionNumber,
+      roles: [],
+      maxLength: 100,
+    }
+  },
+  {
+    props: {
+      type: 'text',
+      label: i18n.t('ad_description'),
+    },
+    //@ts-ignore
+    raw: {
+      id: 'custom_description',
+      name: i18n.t('ad_description'),
+      valueType: 'string',
+      isMandatory: true,
+      displayPriority: 2,
+      paaSection: sectionNumber,
+      roles: [],
+      maxLength: 1000,
+    }
+  },
+  {
+    props: {
+      type: 'text',
+      label: i18n.t('location'),
+    },
+    //@ts-ignore
+    raw: {
+      id: 'custom_location',
+      name: i18n.t('location'),
+      valueType: 'string',
+      isMandatory: true,
+      displayPriority: 3,
+      paaSection: sectionNumber,
+      roles: [],
+      maxLength: 100,
+    }
+  },
+  {
+    props: {
+      type: 'text',
+      label: i18n.t('your_name'),
+    },
+    //@ts-ignore
+    raw: {
+      id: 'custom_name',
+      name: i18n.t('your_name'),
+      valueType: 'string',
+      isMandatory: true,
+      displayPriority: 4,
+      paaSection: sectionNumber,
+      roles: [],
+      maxLength: 50,
+    }
+  },
+  {
+    props: {
+      type: 'int',
+      label: i18n.t('your_number'),
+    },
+    //@ts-ignore
+    raw: {
+      id: 'custom_number',
+      name: i18n.t('your_number'),
+      valueType: 'string',
+      isMandatory: true,
+      displayPriority: 5,
+      paaSection: sectionNumber,
+      roles: [],
+      maxLength: 8,
+    }
+  },
+  {
+    props: {
+      type: 'radial',
+      label: i18n.t('contact_method'),
+      options: [
+        { label_l1: 'الهاتف',  label: 'Phone', value: 'phone' },
+        { label_l1: 'محادثة OLX', label: 'OLX Chat', value: 'olx_chat' },
+        { label_l1: 'كلاهما', label: 'Both', value: 'both' },
+      ],
+    },
+    //@ts-ignore
+    raw: {
+      id: 'custom_contact_method',
+      name: i18n.t('contact_method'),
+      valueType: 'enum',
+      isMandatory: true,
+      displayPriority: 6,
+      paaSection: sectionNumber,
+      roles: [],
+    }
+  }
+];
+
 export const transformAndGroupFields = (rawFields: RawCategoryField[]): GroupedFields => {
   const grouped: Record<number, TransformedField[]> = {};
 
@@ -108,9 +219,14 @@ export const transformAndGroupFields = (rawFields: RawCategoryField[]): GroupedF
     );
   });
 
+  const totalSections = Object.keys(grouped).length;
+  const lastSection = totalSections + 1;
+
+  grouped[lastSection] = _getCustomFields(lastSection);
+
   return {
     sections: grouped,
-    totalSections:  Object.keys(grouped).length,
+    totalSections: lastSection,
     sectionOrder: []
   };
 };

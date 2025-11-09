@@ -1,8 +1,9 @@
+import { i18n } from "@/i18n/i18n";
 import { Category } from "@/types/category.type";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Image } from "expo-image";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { I18nManager, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 interface Props {
   item: Category;
@@ -16,11 +17,11 @@ export const CategoryItem: React.FC<Props> = ({item, horizontal, onPress}) => {
         <View style={[styles.circularContainer, horizontal && {width: 50, height: 50}]}>
           <Image source={{uri: ''}}/>
         </View>
-        <Text style={[styles.label, horizontal && {fontSize: 16}]}>{item.name}</Text>
+        <Text style={[styles.label, horizontal && {fontSize: 16}]}>{i18n.locale === 'ar' ? item.name_l1 : item.name}</Text>
       </View>
      {horizontal &&
         <View style={{flex: 0.3, alignItems: 'flex-end'}}>
-          <MaterialIcons name="chevron-right" size={24} />
+          <MaterialIcons name={I18nManager.isRTL ? "chevron-left" : "chevron-right"} size={24} />
         </View>}
     </TouchableOpacity>
   );

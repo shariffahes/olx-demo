@@ -3,6 +3,7 @@ export const parseRawDataToListing = (rawData: any[]) => {
     const source = raw['_source']
     return {
       image: "",
+      category: source['category.lvl0']['slug'],
       price: source['extraFields']['price'],
       extraFields: source['extraFields'] ,
       title: source['title'],
