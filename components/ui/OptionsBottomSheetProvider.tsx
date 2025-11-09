@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n/i18n";
 import BottomSheet, { BottomSheetBackdrop, BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity } from "react-native";
@@ -9,7 +10,7 @@ interface OptionType {
 }
 
 interface OptionsBottomSheetContextType {
-  openOptionsBottomSheet: (options: OptionType[], currentValue: string | undefined, onSelect: (value: string) => void, title?: string) => void;
+  openOptionsBottomSheet: (options: OptionType[], currentValue: string | string[] | undefined, onSelect: (value: string | string[]) => void, title?: string, multi?: boolean) => void;
   closeOptionsBottomSheet: () => void;
 }
 
@@ -30,22 +31,25 @@ interface OptionsBottomSheetProviderProps {
 export const OptionsBottomSheetProvider: React.FC<OptionsBottomSheetProviderProps> = ({ children }) => {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['50%', '75%'], []);
-
+  
   const [options, setOptions] = useState<OptionType[]>([]);
-  const [currentValue, setCurrentValue] = useState<string | undefined>();
-  const [onSelectCallback, setOnSelectCallback] = useState<((value: string) => void) | undefined>();
+  const [currentValue, setCurrentValue] = useState<string | string[] | undefined>();
+  const [onSelectCallback, setOnSelectCallback] = useState<((value: string | string[]) => void) | undefined>();
   const [title, setTitle] = useState<string>("Choose an option");
+  const [multiSelection, setMultiSelection] = useState(false);
 
   const openOptionsBottomSheet = useCallback((
     opts: OptionType[],
-    value: string | undefined,
-    onSelect: (value: string) => void,
-    optionTitle?: string
+    value: string | string[] | undefined,
+    onSelect: (value: string | string[]) => void,
+    optionTitle?: string,
+    multiSelection?: boolean,
   ) => {
     setOptions(opts);
     setCurrentValue(value);
     setOnSelectCallback(() => onSelect);
     setTitle(optionTitle ?? "Choose an option");
+    setMultiSelection(multiSelection ?? false);
     bottomSheetRef.current?.expand();
   }, []);
 
@@ -54,9 +58,21 @@ export const OptionsBottomSheetProvider: React.FC<OptionsBottomSheetProviderProp
   }, []);
 
   const handleSelectOption = useCallback((selectedValue: string) => {
-    onSelectCallback?.(selectedValue);
-    closeOptionsBottomSheet();
-  }, [onSelectCallback, closeOptionsBottomSheet]);
+    if (multiSelection) {
+      setCurrentValue((prevValue) => {
+        const currentValues = Array.isArray(prevValue) ? prevValue : [];
+        const newValue = currentValues.includes(selectedValue)
+          ? currentValues.filter(v => v !== selectedValue)
+          : [...currentValues, selectedValue];
+
+        onSelectCallback?.(newValue);
+        return newValue;
+      });
+    } else {
+      onSelectCallback?.(selectedValue);
+      closeOptionsBottomSheet();
+    }
+  }, [onSelectCallback, multiSelection, closeOptionsBottomSheet]);
 
   const renderBackdrop = useCallback(
     (props: any) => (
@@ -83,26 +99,28 @@ export const OptionsBottomSheetProvider: React.FC<OptionsBottomSheetProviderProp
       >
         <BottomSheetScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
           <Text style={styles.title}>{title}</Text>
-          {options.map((option) => (
+          {options.map((option) => {
+            const isSelected = multiSelection
+              ? (Array.isArray(currentValue) && currentValue.includes(option.value))
+              : option.value === currentValue;
+            return (
             <TouchableOpacity
               key={option.value}
               style={[
                 styles.optionItem,
-                option.value === currentValue && styles.selectedOption
+                isSelected && styles.selectedOption
               ]}
               onPress={() => handleSelectOption(option.value)}
             >
               <Text style={[
                 styles.optionLabel,
-                option.value === currentValue && styles.selectedOptionLabel
+                isSelected && styles.selectedOptionLabel
               ]}>
-                {option.label}
+                {i18n.locale === 'ar' ? (option.label_l1 ?? option.label ): option.label}
               </Text>
-              {option.label_l1 && (
-                <Text style={styles.optionLabelL1}>{option.label_l1}</Text>
-              )}
             </TouchableOpacity>
-          ))}
+            )
+          })}
         </BottomSheetScrollView>
       </BottomSheet>
     </OptionsBottomSheetContext.Provider>
