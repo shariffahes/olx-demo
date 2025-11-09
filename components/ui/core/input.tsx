@@ -1,14 +1,15 @@
 import React from "react";
 import { Pressable, StyleSheet, TextInput } from "react-native";
 
-interface Props extends React.ComponentProps<typeof TextInput> {
+export interface InputProps extends React.ComponentProps<typeof TextInput> {
   icon?: React.ReactNode;
+  onValueChange?: (value: string) => void;
 }
-export const Input: React.FC<Props> = ({icon, ...rest}) => {
+export const Input: React.FC<InputProps> = ({icon, onValueChange, ...rest}) => {
   return (
     <Pressable style={styles.wrapper}>
       {icon}
-      <TextInput style={[rest.style && rest.style, styles.inputStyle]} {...rest} />
+      <TextInput style={[rest.style && rest.style, styles.inputStyle]} {...rest} onChangeText={onValueChange}/>
     </Pressable>
   );
 };

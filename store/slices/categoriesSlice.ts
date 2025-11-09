@@ -1,11 +1,13 @@
 import { CategoryAPI } from "@/services/endpoints";
+import { flattenCategories } from "@/services/utils";
 import { Category, CategorySlice } from "@/types/category.type";
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 const initialState: CategorySlice = {
   categories: [],
   loading: false,
-  error: null
+  error: null,
+  flattenedCategories: {}
 }
 
 export const categoriesSlice = createSlice({
@@ -24,11 +26,13 @@ export const categoriesSlice = createSlice({
       .addCase(fetchCategories.fulfilled, (state, action) => {
         state.loading = false;
         state.categories = action.payload;
+        state.flattenedCategories = flattenCategories(action.payload);
         state.error = null
       })
       .addCase(fetchCategories.rejected, (state, action) => {
         state.loading = false;
         state.categories = [];
+        state.flattenedCategories = {};
         state.error = action.error.message || "Failed to fetch categories";
       })
   }

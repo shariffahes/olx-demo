@@ -1,5 +1,5 @@
-import { Banner } from '@/components/ui/Banner';
-import { Input } from '@/components/ui/input';
+import { Banner } from '@/components/ui/core/Banner';
+import { Input } from '@/components/ui/core/input';
 import { Section } from '@/components/ui/Section';
 import { useAppDispatch, useAppSelector } from '@/hooks/hooks';
 import { fetchCategories } from '@/store/slices/categoriesSlice';
@@ -76,7 +76,7 @@ const HomeScreen = () => {
         </View>
       </ScrollView>
       <Pressable onPress={() => {
-        router.navigate('ads')
+        router.navigate('/ads')
       }} style={{bottom: 120, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', position: 'absolute', backgroundColor: 'gold', padding: 8, paddingHorizontal: 12, borderRadius: 30, gap: 4}}>
         <MaterialIcons name='add' size={28} />
         <Text style={{fontWeight: 'bold', fontSize: 16}}>Sell</Text>

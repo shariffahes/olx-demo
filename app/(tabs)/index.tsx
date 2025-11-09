@@ -1,88 +1,108 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Banner } from '@/components/ui/core/Banner';
+import { Input } from '@/components/ui/core/input';
+import { Section } from '@/components/ui/Section';
+import { useAppDispatch, useAppSelector } from '@/hooks/hooks';
+import { fetchCategories } from '@/store/slices/categoriesSlice';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+const HomeScreen = () => {
+  const {categories} = useAppSelector(state => state.categories);
+  const router = useRouter();
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+  const dispatch = useAppDispatch();
+  
+  useEffect(() => {
+    dispatch(fetchCategories());
+  }, []);
 
-export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View>
+      <View style={styles.headerContainer}>
+        <View style={styles.headerWrapper}>
+          <View style={styles.flexRow}>
+            <MaterialIcons name='location-pin' size={22}/>
+            <Pressable style={styles.flexRow}>
+              <Text style={styles.font}>Lebanon</Text>
+              <MaterialIcons name='expand-more' size={22}/>
+            </Pressable>
+          </View>
+          <MaterialIcons name='notifications-none' size={28}/>
+        </View>
+        <View>
+          <Input
+            placeholder='What are you looking for?'
+            icon={<MaterialIcons name='search' size={24} color='#888' />}
+          />
+        </View>
+      </View>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{gap: 16, paddingBottom: 125}}>
+        <View>
+          <Banner />
+        </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        <View>
+          <Section
+            title='All Categories'
+            data={categories}
+            itemType='category'
+          />
+        </View>
+
+        <View>
+          <Section
+            title='International Properties'
+            data={[{label: 'mobile phones', image: ''}, {label: 'property for sale'}]}
+            itemType='listing'
+          />
+        </View>
+
+
+        <View>
+          <Section
+            title='Cars for Sale'
+            data={[{label: 'mobile phones', image: ''}, {label: 'property for sale'}]}
+            itemType='listing'
+          />
+        </View>
+
+        <View>
+          <Section
+            title='Mobile Phones'
+            data={[{label: 'mobile phones', image: ''}, {label: 'property for sale'}]}
+            itemType='listing'
+          />
+        </View>
+      </ScrollView>
+      <Pressable onPress={() => {
+        router.navigate('/ads')
+      }} style={{bottom: 120, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', position: 'absolute', backgroundColor: 'gold', padding: 8, paddingHorizontal: 12, borderRadius: 30, gap: 4}}>
+        <MaterialIcons name='add' size={28} />
+        <Text style={{fontWeight: 'bold', fontSize: 16}}>Sell</Text>
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  flexRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 3,
+  },
+  headerContainer: {
+    gap: 12,
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+  },
+  headerWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  font: {
+    fontWeight: 'bold',
   },
   stepContainer: {
     gap: 8,
@@ -96,3 +116,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
   },
 });
+
+export default HomeScreen;
