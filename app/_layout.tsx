@@ -27,14 +27,21 @@ function InternalLayout() {
   const { colors, isDark } = useTheme();
 
   return (
-    <OptionsBottomSheetProvider>
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background.primary }}>
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background.primary }}>
+      <OptionsBottomSheetProvider>
         <Stack screenOptions={{headerShown: false, contentStyle: { backgroundColor: colors.background.primary }}}>
           <Stack.Screen name="(tabs)" options={{presentation: 'modal', animation: 'slide_from_bottom', animationDuration: 500}} />
+          <Stack.Screen
+            name="options-select"
+            options={{
+              presentation: 'modal',
+              animation: 'slide_from_bottom',
+            }}
+          />
         </Stack>
-      </SafeAreaView>
+      </OptionsBottomSheetProvider>
       <StatusBar style={isDark ? 'light' : 'dark'} />
-    </OptionsBottomSheetProvider>
+    </SafeAreaView>
   );
 };
 

@@ -1,4 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
+import { i18n } from "@/i18n/i18n";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { Tabs } from "expo-router";
 
@@ -10,7 +11,7 @@ export default function BottomTabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          tabBarLabel: 'Home',
+          tabBarLabel: i18n.t('home'),
           tabBarIcon: ({color, size}) => <MaterialIcons name="home" size={size} color={color}/>
         }}
       />
@@ -18,14 +19,14 @@ export default function BottomTabsLayout() {
         name="ads"
         options={{
           animation: 'shift',
-          tabBarLabel: 'Sell',
+          tabBarLabel: i18n.t('sell'),
           tabBarIcon: ({color, size}) => <MaterialIcons name="add" size={size} color={color}/>
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
-          tabBarLabel: 'Account',
+          tabBarLabel: i18n.t('account'),
           tabBarIcon: ({color, size}) => <MaterialIcons name="person" size={size} color={color}/>
         }}
       />

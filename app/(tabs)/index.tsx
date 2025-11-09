@@ -10,18 +10,25 @@ import { fetchCategories } from '@/store/slices/categoriesSlice';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AutoSkeletonView } from 'react-native-auto-skeleton';
 
 const HomeScreen = () => {
   const {categories} = useAppSelector(state => state.categories);
-  const styles = useThemedStyles(createStyles); 
+  const styles = useThemedStyles(createStyles);
   const [data, setData] = useState<{BANNERS: string[], PROPERTIES: Record<string, any>[], CARS: Record<string, any>[], PHONES: Record<string, any>[]}>();
+  const [isLoading, setIsLoading] = useState(true);
 
   const dispatch = useAppDispatch();
-  
+
   useEffect(() => {
     const fetchHome = async () => {
-      const result = await HomeAPI.getHome();
-      setData(result);
+      setIsLoading(true);
+      try {
+        const result = await HomeAPI.getHome();
+        setData(result);
+      } finally {
+        setIsLoading(false);
+      }
     }
     fetchHome();
     dispatch(fetchCategories());
@@ -29,7 +36,6 @@ const HomeScreen = () => {
 
   return (
     <View>
-
       <View style={styles.headerContainer}>
         <View style={styles.upperContainer}>
           <View style={styles.flexRow}>
@@ -50,29 +56,42 @@ const HomeScreen = () => {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.contentStyle}>
-        <Banner banners={data?.BANNERS ?? []}/>
+        <AutoSkeletonView isLoading={isLoading}>
+          <Banner banners={data?.BANNERS ?? ['', '', '']}/>
+        </AutoSkeletonView>
 
-        <Section
-          title='All Categories'
-          data={categories}
-          itemType='category'
-        />
-        <Section
-          title='Cars for Sale'
-          data={data?.['CARS'] ?? []}
-          itemType='listing'
-        />
-        <Section
-          title='International Properties'
-          data={data?.['PROPERTIES'] ?? []}
-          itemType='listing'
-        />
-        <Section
-          title='Mobile Phones'
-          data={data?.['PHONES'] ?? []}
-          itemType='listing'
-        />
-  
+        <AutoSkeletonView isLoading={isLoading}>
+          <Section
+            title={i18n.t('all_categories')}
+            data={categories.length > 0 ? categories : [{}, {}, {}, {}]}
+            itemType='category'
+          />         
+        </AutoSkeletonView>
+
+        <AutoSkeletonView isLoading={isLoading}>
+          <Section
+            title={i18n.t('cars_for_sale')}
+            data={data?.['CARS'] ?? [{}, {}, {}]}
+            itemType='listing'
+          />
+        </AutoSkeletonView>
+
+        <AutoSkeletonView isLoading={isLoading}>
+          <Section
+            title={i18n.t('properties')}
+            data={data?.['PROPERTIES'] ?? [{}, {}, {}]}
+            itemType='listing'
+          />
+        </AutoSkeletonView>
+
+        <AutoSkeletonView isLoading={isLoading}>
+          <Section
+            title={i18n.t('mobile_phone')}
+            data={data?.['PHONES'] ?? [{}, {}, {}]}
+            itemType='listing'
+          />
+        </AutoSkeletonView>
+
       </ScrollView>
     </View>
   );

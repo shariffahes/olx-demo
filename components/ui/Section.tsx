@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n/i18n";
 import React from "react";
 import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { CategoryItem } from "./CategoryItem";
@@ -46,13 +47,8 @@ export const Section: React.FC<Props> = ({
           {title}
         </Text>
         {onSeeAll && (
-          <TouchableOpacity onPress={onSeeAll}>
-            <Text style={{textDecorationLine: 'underline'}}>See All</Text>
-          </TouchableOpacity>
-        )}
-        {!onSeeAll && (
           <TouchableOpacity>
-            <Text style={{textDecorationLine: 'underline'}}>See All</Text>
+            <Text style={{textDecorationLine: 'underline'}}>{i18n.t('see_all')}</Text>
           </TouchableOpacity>
         )}
       </View>

@@ -44,15 +44,22 @@
           }
         }
       ],
-     [
+      [
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": ["en", "ar"],
-            "android": ["en", "ar"]
+            "ios": [
+              "en",
+              "ar"
+            ],
+            "android": [
+              "en",
+              "ar"
+            ]
           }
         }
-      ]
+      ],
+      "react-native-auto-skeleton"
     ],
     "experiments": {
       "typedRoutes": true,

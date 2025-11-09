@@ -5,7 +5,7 @@ const lightPalette = {
   background: {
     primary: '#ffffff',
     secondary: '#f8f8f8',
-    tertiary: '#f0f0f0',
+    tertiary: '#9f9f9fff',
     inverse: '#000000',
   },
   // cards, sheets, etc.
@@ -21,7 +21,8 @@ const lightPalette = {
     tertiary: '#7f8c8d',
     disabled: '#bdc3c7',
     inverse: '#ffffff',
-    link: '#0066ff',
+    link: '#0066fcf',
+    red: '#b00000ff'
   },
   border: {
     primary: '#e0e0e0',
@@ -67,6 +68,7 @@ const darkPalette = {
     disabled: '#7f8c8d',
     inverse: '#000000',
     link: '#0a84ff',
+    red: '#b00000ff'
   },
   border: {
     primary: '#404040',
