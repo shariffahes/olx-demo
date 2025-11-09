@@ -3,7 +3,7 @@ import { I18n } from 'i18n-js';
 import * as ar from './locals/ar.json';
 import * as en from './locals/en.json';
 
-const i18n = new I18n({
+export const i18n = new I18n({
   en,
   ar,
 });

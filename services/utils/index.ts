@@ -1,6 +1,16 @@
 import { FormFieldProps } from "@/components/ui/Ads/FormField";
 import { Category, FlattenCategory, GroupedFields, RawCategoryField, TransformedField } from "@/types/category.type";
 
+export const sleep = (time: number) => {
+  return new Promise(
+    (resolve) => {
+      setTimeout(() => {
+        resolve(null)
+      }, time ?? 5000);
+    }
+  );
+}
+
 export const flattenCategories = (
   categories: Category[]
 ): Record<number, FlattenCategory> => {
@@ -20,8 +30,7 @@ export const flattenCategories = (
   return categoryMap;
 };
 
-
-const transformFieldToProps = (field: RawCategoryField): FormFieldProps | null => {
+const _transformFieldToProps = (field: RawCategoryField): FormFieldProps | null => {
   switch (field.valueType) {
     case 'enum_multiple':
       const options = field.choices?.map(c => ({
@@ -74,30 +83,13 @@ const transformFieldToProps = (field: RawCategoryField): FormFieldProps | null =
   }
 };
 
-export const transformFieldToComponent = (rawFields: RawCategoryField[]): TransformedField[] => {
-  const result: TransformedField[] = [];
-
-  for (const field of rawFields) {
-    if (field.roles.includes("exclude_from_post_an_ad")) continue;
-
-    const props = transformFieldToProps(field);
-
-    if (!props) continue;
-
-    result.push({ props, raw: field });
-  }
-
-  return result;
-};
-
-
 export const transformAndGroupFields = (rawFields: RawCategoryField[]): GroupedFields => {
   const grouped: Record<number, TransformedField[]> = {};
 
   for (const field of rawFields) {
     if (field.roles.includes("exclude_from_post_an_ad") || !field.paaSection) continue;
 
-    const props = transformFieldToProps(field);
+    const props = _transformFieldToProps(field);
 
     if (!props) continue;
 
@@ -109,17 +101,6 @@ export const transformAndGroupFields = (rawFields: RawCategoryField[]): GroupedF
 
     grouped[section].push({ props, raw: field });
   }
-
-  // Object.keys(grouped).forEach(section => {
-  //   grouped[Number(section)].sort((a, b) =>
-  //     a.raw.displayPriority - b.raw.displayPriority
-  //   );
-  // });
-
-  // Get sorted section numbers
-  // const sectionOrder = Object.keys(grouped)
-  //   .map(Number)
-  //   .sort((a, b) => a - b);
 
   return {
     sections: grouped,

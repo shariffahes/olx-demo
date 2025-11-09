@@ -1,52 +1,46 @@
-import { useRef } from "react"
-import { Dimensions, FlatList, View } from "react-native"
+import { useTheme } from "@/contexts/ThemeContext"
+import { Image } from "expo-image"
+import React, { useMemo } from "react"
+import { Dimensions, FlatList, StyleSheet } from "react-native"
 
 const SCREEN_WIDTH = Dimensions.get('window').width
 
 const BannerItem = ({item}: {item: string}) => {
+  const { borderRadius } = useTheme();
+
+  const styles = useMemo(() => createItemStyles(borderRadius), [borderRadius]);
+
   return (
-    <View style={{height: 200, width: SCREEN_WIDTH, backgroundColor: item}}>
-      <View style={{width: 20, height: 10, backgroundColor: 'gold', alignSelf: 'flex-end'}}/>
-    </View>
+    <Image source={{uri: item}} style={[styles.bannerItem, {backgroundColor: '#efefef'}]}/>
   )
 }
-
-export const Banner = () => {
-  const flatListRef = useRef<FlatList>(null)
-  const currentIndex = useRef(0)
-  const data = ['red', 'blue', 'green', 'yellow']
-
-  // useEffect(() => {
-  //   const interval = setInterval(() => {
-  //     currentIndex.current = (currentIndex.current + 1) % data.length
-
-  //     flatListRef.current?.scrollToIndex({
-  //       index: currentIndex.current,
-  //       animated: true,
-  //     })
-  //   }, 3000) // Auto-scroll every 3 seconds
-
-  //   return () => clearInterval(interval)
-  // }, [])
-
+interface Props {
+  banners: string[]
+}
+export const Banner: React.FC<Props> = ({banners}) => {
   return (
     <FlatList
-      ref={flatListRef}
       horizontal
       pagingEnabled
       showsHorizontalScrollIndicator={false}
-      data={data}
+      data={banners}
       renderItem={({item}) => <BannerItem item={item} />}
-      keyExtractor={(item, index) => index.toString()}
-      // onScrollToIndexFailed={(info) => {
-      //   // Handle scroll failure gracefully
-      //   setTimeout(() => {
-      //     flatListRef.current?.scrollToIndex({
-      //       index: info.index,
-      //       animated: true,
-      //     })
-      //   }, 100)
-      // }}
+      keyExtractor={(_, index) => index.toString()}
     />
   )
 }
+
+const createItemStyles = (borderRadius: any) => StyleSheet.create({
+  bannerItem: {
+    height: 200,
+    width: SCREEN_WIDTH,
+    resizeMode: 'cover'
+  },
+  badge: {
+    width: 20,
+    height: 10,
+    backgroundColor: 'gold',
+    alignSelf: 'flex-end',
+    borderRadius: borderRadius.xs,
+  },
+})
