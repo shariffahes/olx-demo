@@ -87,13 +87,13 @@ export const transformAndGroupFields = (rawFields: RawCategoryField[]): GroupedF
   const grouped: Record<number, TransformedField[]> = {};
 
   for (const field of rawFields) {
-    if (field.roles.includes("exclude_from_post_an_ad") || !field.paaSection) continue;
+    if (field.roles.includes("exclude_from_post_an_ad")) continue;
 
     const props = _transformFieldToProps(field);
 
     if (!props) continue;
 
-    const section = field.paaSection;
+    const section = field.paaSection ?? 1;
 
     if (!grouped[section]) {
       grouped[section] = [];
@@ -101,6 +101,12 @@ export const transformAndGroupFields = (rawFields: RawCategoryField[]): GroupedF
 
     grouped[section].push({ props, raw: field });
   }
+
+  Object.keys(grouped).forEach(section => {
+    grouped[Number(section)].sort((a, b) =>
+      a.raw.displayPriority - b.raw.displayPriority
+    );
+  });
 
   return {
     sections: grouped,

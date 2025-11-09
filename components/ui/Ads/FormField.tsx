@@ -6,25 +6,29 @@ import { Radial, RadialProps } from "../core/Radial";
 
 interface BaseProps {
   label?: string;
+  value?: any;
+  onChangeValue?: (value: any) => void;
+  error?: string;
+  isRequired?: boolean;
 }
 
-interface TextFieldProps extends BaseProps, InputProps {
+interface TextFieldProps extends BaseProps, Omit<InputProps, 'value' | 'onValueChange'> {
   type: 'text' | 'float' | 'int';
 }
 
-interface RadialFieldProps extends BaseProps, RadialProps {
+interface RadialFieldProps extends BaseProps, Omit<RadialProps, 'value' | 'onValueChange'> {
   type: 'radial';
 }
 
-interface OptionsFieldProps extends BaseProps, OptionProps {
+interface OptionsFieldProps extends BaseProps, Omit<OptionProps, 'value' | 'onValueChange'> {
   type: 'options';
 }
 
 export type FormFieldProps = TextFieldProps | RadialFieldProps | OptionsFieldProps;
 
 export const FormField: React.FC<FormFieldProps> = (props) => {
-  const { label, type } = props;
-  
+  const { label, type, value, onChangeValue, error } = props;
+
   const renderFieldByType = () => {
     switch (type) {
       case 'text':
@@ -32,17 +36,33 @@ export const FormField: React.FC<FormFieldProps> = (props) => {
       case 'int': {
         const keyboard = type === 'float' ? 'decimal-pad' : type === 'int' ? 'number-pad' : 'default';
         return (
-          <Input keyboardType={keyboard} {...props} />
+          <Input
+            keyboardType={keyboard}
+            {...props}
+            value={value}
+            onValueChange={onChangeValue}
+            error={error}
+          />
         );
       }
       case 'radial': {
         return (
-          <Radial {...props} />
+          <Radial
+            {...props}
+            value={value}
+            onValueChange={onChangeValue}
+            error={error}
+          />
         );
       }
       case 'options': {
         return (
-          <Options {...props} />
+          <Options
+            {...props}
+            value={value}
+            onValueChange={onChangeValue}
+            error={error}
+          />
         );
       }
       default:
@@ -52,7 +72,7 @@ export const FormField: React.FC<FormFieldProps> = (props) => {
 
   return (
     <View style={styles.sectionWrapper}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label}>{label} {props.isRequired && '*'}</Text>
       <View>
         {renderFieldByType()}
       </View>
